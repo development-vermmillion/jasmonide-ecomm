@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Layers, Gift, Ticket, Tag, Wand2, Sparkles, BookOpen, HelpCircle, PackageSearch } from "lucide-react";
 import { inr } from "@/lib/util";
 
 export type MegaCat = { id: number; name: string; slug: string; description: string; image: string; count: number; products: { id: number; name: string; slug: string; image: string; price: number; from: boolean }[] };
@@ -75,6 +75,53 @@ export function MegaMenu({ cats }: { cats: MegaCat[] }) {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+const ICONS: Record<string, any> = { combos: Layers, box: Gift, gift: Ticket, sale: Tag, custom: Wand2, quiz: Sparkles, blog: BookOpen, faq: HelpCircle, track: PackageSearch };
+export type DropItem = { href: string; label: string; desc: string; icon: keyof typeof ICONS | string; tone?: "sale" };
+
+/** A small dropdown for grouped links (hover on desktop, click/tap works too). One item = plain link. */
+export function NavDropdown({ label, items, dot }: { label: string; items: DropItem[]; dot?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const t = useRef<any>(null);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [open]);
+  if (!items.length) return null;
+  if (items.length === 1) return <NavLink href={items[0].href} tone={items[0].tone}>{items[0].label}</NavLink>;
+  const enter = () => { clearTimeout(t.current); t.current = setTimeout(() => setOpen(true), 70); };
+  const leave = () => { clearTimeout(t.current); t.current = setTimeout(() => setOpen(false), 140); };
+  const active = items.some((i) => path === i.href || path.startsWith(i.href + "/"));
+  return (
+    <div className="relative flex h-full items-center" onMouseEnter={enter} onMouseLeave={leave}>
+      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
+        className={`inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[14.5px] font-medium transition-colors hover:bg-lilac/70 ${open || active ? "bg-lilac/70" : ""}`}>
+        {label}{dot && <span className="ml-0.5 h-1.5 w-1.5 animate-pulse rounded-full bg-clay" />}
+        <ChevronDown size={14} className={`opacity-60 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+      </button>
+      <div className={`absolute left-1/2 top-full z-50 w-[300px] -translate-x-1/2 origin-top transition duration-200 ease-out ${open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-1 opacity-0"}`}>
+        <ul className="rounded-3xl border border-neutral-200 bg-paper p-2 shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)]">
+          {items.map((i) => {
+            const Icon = ICONS[i.icon] || Layers;
+            return (
+              <li key={i.href}>
+                <Link href={i.href} className="group flex items-center gap-3 rounded-2xl p-2.5 transition-colors hover:bg-lilac/60">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lilac/60 ${i.tone === "sale" ? "text-clay" : "text-plum"}`}><Icon size={18} /></span>
+                  <span className="min-w-0 flex-1"><span className={`block text-sm font-semibold ${i.tone === "sale" ? "text-clay" : ""}`}>{i.label}</span><span className="block truncate text-xs text-neutral-500">{i.desc}</span></span>
+                  <ArrowRight size={14} className="shrink-0 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );
