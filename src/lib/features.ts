@@ -21,6 +21,7 @@ export const FEATURES: Feature[] = [
   { group: "Customers & support", key: "accounts_enabled", label: "Customer accounts", desc: "Sign in / register, order history and saved address", def: "1" },
   { group: "Customers & support", key: "returns_enabled", label: "Returns & refunds", desc: "Return requests, refund-policy link and return buttons", def: "1" },
   { group: "Customers & support", key: "track_enabled", label: "Order tracking page", desc: "Public tracking by order number and phone", def: "1" },
+  { group: "Customers & support", key: "custom_enabled", label: "Custom / made-to-order requests", desc: "\u201cMade just for you\u201d request page, header and footer link", def: "1" },
   { group: "Customers & support", key: "contact_enabled", label: "Contact form", desc: "Enquiry form on the Contact page", def: "1" },
   { group: "Customers & support", key: "whatsapp_button", label: "Floating WhatsApp button", desc: "Chat bubble on every page", def: "1" },
   { group: "Engagement", key: "blog_enabled", label: "Blog", desc: "Blog pages, menu link and home teaser", def: "1" },

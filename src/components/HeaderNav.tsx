@@ -11,7 +11,7 @@ export function NavLink({ href, children, tone }: { href: string; children: Reac
   const path = usePathname();
   const active = path === href || path.startsWith(href + "/");
   return (
-    <Link href={href} className={`nav-link relative inline-flex h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium transition-colors hover:bg-lilac/70 ${tone === "sale" ? "text-clay" : ""} ${active ? "is-active" : ""}`}>
+    <Link href={href} className={`nav-link relative inline-flex h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[14.5px] font-medium transition-colors hover:bg-lilac/70 ${tone === "sale" ? "text-clay" : ""} ${active ? "is-active" : ""}`}>
       {children}
       {tone === "sale" && <span className="ml-1.5 h-1.5 w-1.5 animate-pulse rounded-full bg-clay" />}
     </Link>
@@ -37,7 +37,7 @@ export function MegaMenu({ cats }: { cats: MegaCat[] }) {
   return (
     <div className="flex h-full items-center" onMouseEnter={enter} onMouseLeave={leave}>
       <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-medium transition-colors hover:bg-lilac/70 ${open ? "bg-lilac/70" : ""}`}>
+        className={`inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-[14.5px] font-medium transition-colors hover:bg-lilac/70 ${open ? "bg-lilac/70" : ""}`}>
         Shop <ChevronDown size={14} className={`opacity-60 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
       {/* dim the page behind */}

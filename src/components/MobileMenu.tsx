@@ -3,11 +3,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronRight, PackageSearch, User, Heart, Tag, Gift, BookOpen } from "lucide-react";
+import { Menu, X, ChevronRight, PackageSearch, User, Heart, Tag, Gift, BookOpen, Wand2 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { WhatsAppIcon } from "./social";
 
-type Flags = { combos: boolean; sale: boolean; track: boolean; accounts: boolean; wishlist: boolean; theme: boolean; search: boolean; blog?: boolean };
+type Flags = { combos: boolean; sale: boolean; track: boolean; accounts: boolean; wishlist: boolean; theme: boolean; search: boolean; blog?: boolean; custom?: boolean };
 
 export default function MobileMenu({ cats, flags, whatsapp, storeName }: { cats: { name: string; slug: string; image?: string }[]; flags: Flags; whatsapp?: string; storeName?: string }) {
   const [open, setOpen] = useState(false);
@@ -28,6 +28,7 @@ export default function MobileMenu({ cats, flags, whatsapp, storeName }: { cats:
     flags.combos && { href: "/combos", label: "Combos", Icon: Gift },
     flags.sale && { href: "/sale", label: "Sale", Icon: Tag, tone: "text-clay" },
     flags.blog && { href: "/blog", label: "Journal", Icon: BookOpen },
+    flags.custom && { href: "/custom", label: "Custom orders", Icon: Wand2 },
     flags.wishlist && { href: "/wishlist", label: "Wishlist", Icon: Heart },
     flags.accounts && { href: "/account", label: "Account", Icon: User },
     flags.track && { href: "/track", label: "Track order", Icon: PackageSearch },

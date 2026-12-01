@@ -36,3 +36,9 @@ Customers' phone-OTP codes, Google logins and order history all appear under *My
 - Cancelled/returned orders take the commission back. Buying through your own link earns nothing.
 - Control: turn the program on/off, approve/pause/block each affiliate, set a custom rate per person, pay or cancel any commission by hand. Pausing stops new sales earning; already-earned money still pays out.
 - Held commissions are released by the hourly job (add the cron URL from Admin → Backups) or with "Pay out everything that's due".
+
+## Custom / made-to-order requests (Admin → Custom orders)
+- Public page `/custom` ("Made just for you"): visitors describe what they want (type, quantity, budget, date, inspiration link). Link appears in the header, mobile menu and footer.
+- Each request gets a reference like CR1001, alerts you (email/WhatsApp if set up) and sends the customer a thank-you email when they leave one.
+- In admin: change status (New → Quoted → Confirmed → In progress → Ready → Completed / Declined), add a quote and a private note, WhatsApp/email the customer, or email the quote in one click.
+- Turn the page on/off in Settings → Features ("Custom / made-to-order requests"); edit its text in Homepage content.

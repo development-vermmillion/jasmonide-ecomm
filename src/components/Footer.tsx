@@ -43,6 +43,7 @@ export default async function Footer() {
             {s.box_enabled === "1" && <li><Link href="/build-a-box" className="hover:underline">Build a gift box</Link></li>}
             {s.wishlist_enabled === "1" && <li><Link href="/wishlist" className="hover:underline">Wishlist</Link></li>}
             {s.blog_enabled === "1" && <li><Link href="/blog" className="hover:underline">Blog</Link></li>}
+            {s.custom_enabled === "1" && <li><Link href="/custom" className="hover:underline">Custom orders</Link></li>}
             {s.faq_enabled === "1" && <li><Link href="/faq" className="hover:underline">FAQ</Link></li>}
             <li><Link href="/page/shipping" className="hover:underline">Shipping policy</Link></li>
             {s.returns_enabled === "1" && <li><Link href="/page/refund" className="hover:underline">Return &amp; refund policy</Link></li>}

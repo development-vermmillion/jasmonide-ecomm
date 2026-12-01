@@ -100,10 +100,18 @@ export const HOME: FieldGroup[] = [
     { key: "press_names", label: "Press names (comma separated)", def: "PressLogo, DailyCraft, MakerWeekly" },
   ] },
   { title: "Top bar & footer", fields: [
-    { key: "announcement", label: "Announcement bar text", def: "Free shipping above ₹999 · Every order is packed by hand, with love · Thank you for backing a first-time maker" },
+    { key: "announcement", label: "Announcement bar text", def: "Free shipping above ₹999 · Hand-poured and packed with love" },
     { key: "footer_about", label: "Footer about text", def: "Jasmonoide is a first-time dream: hand-poured candles and jesmonite pieces made in small batches, with a lot of heart. Thank you for being part of our first chapter.", type: "area" },
     { key: "newsletter_title", label: "Newsletter heading", def: "Join our candle circle" },
     { key: "newsletter_text", label: "Newsletter text", def: "Follow the journey — new pours, behind-the-scenes struggles and little wins from the studio. No spam, only warmth." },
+  ] },
+  { title: "Custom orders page", note: "The “Made just for you” request page (turn it on or off in Settings → Features).", fields: [
+    { key: "custom_eyebrow", label: "Small label", def: "Made just for you" },
+    { key: "custom_title", label: "Heading", def: "Dream it. I'll make it." },
+    { key: "custom_intro", label: "Intro text", def: "Wedding favours, corporate gifts, a scent for a special room, a jesmonite piece in your colours — tell me what you have in mind and I'll reply personally with ideas and a quote, usually within a day.", type: "area" },
+    { key: "custom_kinds", label: "Request types (comma separated)", def: "Custom candle, Wedding or party favours, Corporate gifting, Jesmonite décor, Casting materials in bulk, Something else" },
+    { key: "custom_lead_note", label: "Lead-time note under the form", def: "Custom pieces are made to order, so please allow 7–14 days (more for big batches). Tell me your date and I'll let you know honestly if it's possible." },
+    { key: "custom_thanks", label: "Message after sending", def: "Thank you! I've got your request and will reply personally soon." },
   ] },
 ];
 

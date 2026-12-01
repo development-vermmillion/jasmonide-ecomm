@@ -155,6 +155,12 @@ create table if not exists aff_commissions (
   base real not null default 0, amount real not null default 0, payout text default 'credit', status text not null default 'pending',
   release_at text, created_at text default (datetime('now')), released_at text, note text default ''
 );
+create table if not exists custom_requests (
+  id integer primary key autoincrement, number text default '', name text not null, email text default '', phone text default '',
+  kind text default '', qty text default '', budget text default '', needed_by text default '', details text default '', ref_link text default '',
+  status text not null default 'new', quote real, admin_note text default '', quoted_at text,
+  created_at text default (datetime('now')), updated_at text default (datetime('now'))
+);
 create table if not exists events (
   id integer primary key autoincrement, day text not null, ts integer not null, type text not null, session text default '', path text default '',
   product_id integer, category_id integer, label text default '', x real, y real, ph real, device text default 'desktop', val real
