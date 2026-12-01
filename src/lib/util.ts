@@ -11,12 +11,12 @@ export const inr = (n: number | null | undefined) =>
 export const fdate = (s?: string | null) => {
   if (!s) return "";
   const d = new Date(s.includes("T") || s.includes("Z") ? s : s.replace(" ", "T") + "Z");
-  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 };
 export const fdatetime = (s?: string | null) => {
   if (!s) return "";
   const d = new Date(s.includes("T") || s.includes("Z") ? s : s.replace(" ", "T") + "Z");
-  return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 };
 
 export const PRODUCT_TYPES: Record<string, string> = {
