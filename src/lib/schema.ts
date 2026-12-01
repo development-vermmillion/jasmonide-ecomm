@@ -142,6 +142,19 @@ create table if not exists subscriptions (
   id integer primary key autoincrement, customer_id integer not null, product_id integer not null, variant_id integer, qty integer default 1,
   every_days integer not null default 30, next_date text not null, active integer default 1, last_reminded text, created_at text default (datetime('now'))
 );
+create table if not exists affiliates (
+  id integer primary key autoincrement, customer_id integer not null unique, code text not null unique,
+  status text not null default 'pending', rate real, note text default '', created_at text default (datetime('now')), approved_at text
+);
+create table if not exists aff_clicks (
+  id integer primary key autoincrement, code text not null, day text not null, ip text default '', path text default '', created_at text default (datetime('now'))
+);
+create index if not exists idx_aff_clicks on aff_clicks(code, day);
+create table if not exists aff_commissions (
+  id integer primary key autoincrement, affiliate_id integer not null, order_id integer not null unique, order_number text not null,
+  base real not null default 0, amount real not null default 0, payout text default 'credit', status text not null default 'pending',
+  release_at text, created_at text default (datetime('now')), released_at text, note text default ''
+);
 create table if not exists events (
   id integer primary key autoincrement, day text not null, ts integer not null, type text not null, session text default '', path text default '',
   product_id integer, category_id integer, label text default '', x real, y real, ph real, device text default 'desktop', val real

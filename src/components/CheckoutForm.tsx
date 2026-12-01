@@ -61,7 +61,7 @@ export default function CheckoutForm({ cfg }: { cfg: { shipping: number; freeMin
       method: "POST",
       body: JSON.stringify({
         items: items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty })),
-        customer: f, payment_method: walletOnly ? "wallet" : pay, coupon: coupon?.code, giftCode: gift?.code, useCredit: useCredit && w.credit > 0, points: w.points, referral: ref?.code, session: (() => { try { return localStorage.getItem("sid") || ""; } catch { return ""; } })(),
+        customer: f, payment_method: walletOnly ? "wallet" : pay, coupon: coupon?.code, giftCode: gift?.code, useCredit: useCredit && w.credit > 0, points: w.points, referral: ref?.code, affiliate: (() => { try { const a = JSON.parse(localStorage.getItem("aff") || "null"); return a && a.exp > Date.now() ? a.code : undefined; } catch { return undefined; } })(), session: (() => { try { return localStorage.getItem("sid") || ""; } catch { return ""; } })(),
       }),
     })).json();
     setBusy(false);

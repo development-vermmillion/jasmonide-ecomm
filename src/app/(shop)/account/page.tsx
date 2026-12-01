@@ -10,6 +10,8 @@ import ProfileForm from "@/components/ProfileForm";
 import SubsManager from "@/components/SubsManager";
 import CopyText from "@/components/CopyText";
 import { referralCodeFor, walletHistory } from "@/lib/wallet";
+import { affiliateStats } from "@/lib/aff";
+import AffiliateJoin from "@/components/AffiliateJoin";
 
 export const metadata = { title: "My account" };
 export default async function Account() {
@@ -22,10 +24,15 @@ export default async function Account() {
     all("select s.*, p.name, v.name as vname from subscriptions s join products p on p.id = s.product_id left join variants v on v.id = s.variant_id where s.customer_id = ? and s.active >= 0 order by s.id desc", [me.id]),
     walletHistory(me.id), one("select points, credit from customers where id = ?", [me.id]),
   ]);
+  const aff = await one("select * from affiliates where customer_id = ?", [me.id]);
+  const affOn = s.affiliate_enabled === "1";
+  const affStats = aff ? await affiliateStats(aff.id, aff.code) : null;
+  const affRows = aff ? await all("select order_number, amount, status, release_at from aff_commissions where affiliate_id = ? order by id desc limit 6", [aff.id]) : [];
+  const affRate = aff?.rate != null ? Number(aff.rate) : Number(s.aff_rate);
   const code = s.referral_enabled === "1" ? await referralCodeFor(me.id) : "";
   const base = (s.site_url || "").startsWith("http") ? s.site_url.replace(/\/$/, "") : "";
   const showWallet = s.loyalty_enabled === "1" || s.giftcards_enabled === "1" || s.referral_enabled === "1";
-  const LABEL: Record<string, string> = { points_earn: "Points earned", points_spend: "Points used", points_reverse: "Points removed", credit_spend: "Store credit used", referral_reward: "Referral reward", referral_reverse: "Referral reward reversed", restore: "Balances restored", gift_spend: "Gift card used" };
+  const LABEL: Record<string, string> = { points_earn: "Points earned", points_spend: "Points used", points_reverse: "Points removed", credit_spend: "Store credit used", referral_reward: "Referral reward", referral_reverse: "Referral reward reversed", affiliate_reward: "Affiliate commission", affiliate_reverse: "Affiliate commission reversed", restore: "Balances restored", gift_spend: "Gift card used" };
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-5">
       <div className="lg:col-span-2"><p className="eyebrow">Hello</p><h1 className="h-serif mb-4 mt-1 text-3xl">{me.name === "Customer" ? "friend" : me.name}</h1><ProfileForm me={me} />
@@ -46,6 +53,26 @@ export default async function Account() {
               </div>
             )}
             {hist.length > 0 && <ul className="divide-y divide-neutral-100 text-xs text-neutral-600">{hist.slice(0, 6).map((h: any, i: number) => <li key={i} className="flex justify-between py-1.5"><span>{LABEL[h.kind] || h.kind}{h.ref ? ` · ${h.ref}` : ""}</span><span className={h.amount >= 0 ? "text-green-700" : ""}>{h.amount >= 0 ? "+" : ""}{h.amount}</span></li>)}</ul>}
+          </section>
+        )}
+        {(affOn || aff) && (
+          <section className="card mt-6 space-y-3 p-5">
+            <h2 className="font-semibold">Earn with your link</h2>
+            {!aff && <><p className="text-xs text-neutral-600">{s.aff_blurb} You earn {affRate}%{Number(s.aff_fixed) > 0 ? ` + ₹${s.aff_fixed}` : ""} of each order, paid as {s.aff_payout === "points" ? "loyalty points" : "store credit"}.</p><AffiliateJoin /></>}
+            {aff && aff.status === "pending" && <p className="rounded-xl bg-butter/60 p-3 text-sm">Thanks for applying! We're reviewing your request and will switch your link on soon.</p>}
+            {aff && aff.status === "blocked" && <p className="rounded-xl bg-neutral-100 p-3 text-sm">Your affiliate access is currently off. Please contact us if you think this is a mistake.</p>}
+            {aff && (aff.status === "active" || aff.status === "paused") && (
+              <>
+                {aff.status === "paused" && <p className="rounded-xl bg-butter/60 p-3 text-xs">Your link is paused for now, so new orders won't earn. Anything you already earned will still be paid.</p>}
+                {aff.status === "active" && !affOn && <p className="rounded-xl bg-butter/60 p-3 text-xs">The affiliate program is paused for now, so new orders won't earn. Anything you already earned will still be paid.</p>}
+                <div className="rounded-xl bg-lilac/50 p-3 text-sm">
+                  <p className="text-xs text-neutral-600">You earn {affRate}%{Number(s.aff_fixed) > 0 ? ` + ₹${s.aff_fixed}` : ""} on every order from your link, paid as {s.aff_payout === "points" ? "loyalty points" : "store credit"} {Number(s.aff_hold_days) > 0 ? `${s.aff_hold_days} days after delivery` : "after delivery"}. Add <code>?aff={aff.code}</code> to any page link to share that page.</p>
+                  <p className="mt-2 flex flex-wrap items-center gap-2"><code className="rounded bg-white px-2 py-1 font-semibold tracking-wider">{aff.code}</code><CopyText text={base ? `${base}/?aff=${aff.code}` : aff.code} label={base ? "Copy my link" : "Copy code"} /></p>
+                </div>
+                {affStats && <div className="grid grid-cols-4 gap-2 text-center"><div className="rounded-xl bg-neutral-50 p-2"><p className="font-semibold">{affStats.clicks}</p><p className="text-[10px] text-neutral-500">link visits</p></div><div className="rounded-xl bg-neutral-50 p-2"><p className="font-semibold">{affStats.orders}</p><p className="text-[10px] text-neutral-500">orders</p></div><div className="rounded-xl bg-neutral-50 p-2"><p className="font-semibold">{inr(affStats.pending)}</p><p className="text-[10px] text-neutral-500">on hold</p></div><div className="rounded-xl bg-neutral-50 p-2"><p className="font-semibold">{inr(affStats.paid)}</p><p className="text-[10px] text-neutral-500">earned</p></div></div>}
+                {affRows.length > 0 && <ul className="divide-y divide-neutral-100 text-xs text-neutral-600">{affRows.map((r: any) => <li key={r.order_number} className="flex justify-between py-1.5"><span>{r.order_number} · <span className="capitalize">{r.status === "paid" ? "paid to wallet" : r.status === "pending" ? `on hold${r.release_at ? " till " + fdate(r.release_at) : ""}` : r.status}</span></span><span className={r.status === "paid" ? "text-green-700" : ""}>{inr(r.amount)}</span></li>)}</ul>}
+              </>
+            )}
           </section>
         )}
         {subs.length > 0 && <section className="mt-6"><h2 className="mb-2 font-semibold">Your refill plans</h2><SubsManager subs={subs} /></section>}</div>

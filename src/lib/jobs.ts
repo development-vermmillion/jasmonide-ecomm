@@ -41,6 +41,7 @@ export async function maybeRunJobs(force = false) {
   await run("insert into settings (key, value) values ('jobs_last_run', ?) on conflict(key) do update set value = excluded.value", [String(now)]);
   const out: Record<string, number | string> = {};
   try { out.refills = await sendRefillReminders(); } catch (e: any) { out.refills = "error: " + e.message; }
+  try { out.affiliate = await (await import("./aff")).releaseDue(); } catch (e: any) { out.affiliate = "error: " + e.message; }
   try { const { maybeBackup } = await import("./backup"); await maybeBackup(); out.backup = "checked"; } catch {}
   return out;
 }

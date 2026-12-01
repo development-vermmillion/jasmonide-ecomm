@@ -8,6 +8,13 @@ const HOSTS: [RegExp, string][] = [[/(^|\.)(instagram\.com)$/, "instagram"], [/(
 export default function Tracker() {
   useEffect(() => {
     try {
+      const af = (new URLSearchParams(location.search).get("aff") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 14);
+      if (af && !location.search.includes("_hm=1")) {
+        fetch("/api/aff/click", { method: "POST", body: JSON.stringify({ code: af, path: location.pathname }), keepalive: true })
+          .then((r) => r.json()).then((r) => { if (r?.ok) localStorage.setItem("aff", JSON.stringify({ code: af, exp: Date.now() + r.days * 86400000 })); }).catch(() => {});
+      }
+    } catch {}
+    try {
       if (sessionStorage.getItem("tr")) return;
       sessionStorage.setItem("tr", "1");
       const q = new URLSearchParams(location.search);

@@ -32,6 +32,7 @@ export const FEATURES: Feature[] = [
   { group: "Site", key: "maintenance_mode", label: "Maintenance mode", desc: "Closes the storefront with a “back soon” message (admin keeps working)", def: "0" },
   { group: "Rewards & wallet", key: "loyalty_enabled", label: "Loyalty points", desc: "Earn and spend points (rules in Admin \u2192 Loyalty & referrals)", def: "1" },
   { group: "Rewards & wallet", key: "referral_enabled", label: "Refer a friend", desc: "Referral codes, invite link and friend discount", def: "1" },
+  { group: "Rewards & wallet", key: "affiliate_enabled", label: "Affiliate program", desc: "Customers earn wallet money when friends order through their link (rules in Admin \u2192 Affiliates)", def: "1" },
   { group: "Rewards & wallet", key: "giftcards_enabled", label: "Gift cards & store credit", desc: "Gift card / store credit boxes at checkout", def: "1" },
   { group: "Rewards & wallet", key: "giftcard_balance_page", label: "Gift card balance page", desc: "Public \u201ccheck my gift card balance\u201d page", def: "1" },
   { group: "Rewards & wallet", key: "subs_enabled", label: "Subscribe & save (refill plans)", desc: "Refill plan box on product pages and reminders", def: "1" },

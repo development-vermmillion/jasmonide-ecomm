@@ -85,6 +85,7 @@ export async function reverseWallet(order: any) {
     await run("update customers set credit = max(0, credit - ?) where id = ?", [rew.amount, rew.customer_id]);
     await walletLog(rew.customer_id, "referral_reverse", -rew.amount, n);
   }
+  await import("./aff").then((m) => m.reverseCommission(order)).catch(() => {});
 }
 
 /** On delivery: award loyalty points and the referrer's reward (once per order). */
@@ -100,6 +101,7 @@ export async function rewardDelivered(order: any) {
     const amt = num(s.referral_reward);
     if (ref && amt > 0 && ref.id !== order.customer_id) { await run("update customers set credit = credit + ? where id = ?", [amt, ref.id]); await walletLog(ref.id, "referral_reward", amt, n, `Friend ${order.name} ordered`); }
   }
+  await import("./aff").then((m) => m.recordCommission(order)).catch(() => {});
 }
 
 export async function walletHistory(customerId: number) {

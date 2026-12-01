@@ -29,3 +29,10 @@ Customers' phone-OTP codes, Google logins and order history all appear under *My
 - **Order status emails/WhatsApp** and **back-in-stock alerts** — switches in Admin → Integrations.
 - **Installable app (PWA)** — works on https; upload an icon in Marketing & tools.
 - **Insights & Click heatmap** — Admin → Insights / Click heatmap. First-party, no external tool; your own admin visits are ignored.
+
+## Affiliate program (Admin → Affiliates)
+- Customers join from their account page (or you add them). Each gets a link: `yoursite.com/?aff=CODE` — it also works on any page or product link.
+- Orders placed within the link window credit the affiliate once the order is **delivered** and the **hold period** passes (covers returns). Paid as store credit or loyalty points (your choice).
+- Cancelled/returned orders take the commission back. Buying through your own link earns nothing.
+- Control: turn the program on/off, approve/pause/block each affiliate, set a custom rate per person, pay or cancel any commission by hand. Pausing stops new sales earning; already-earned money still pays out.
+- Held commissions are released by the hourly job (add the cron URL from Admin → Backups) or with "Pay out everything that's due".

@@ -62,7 +62,7 @@ type CartLine = { productId: number; variantId?: number | null; qty: number };
 export async function createOrder(input: {
   items: CartLine[]; customer: any; payment_method: string; coupon?: string; customerId?: number | null;
   source?: { source?: string; medium?: string; campaign?: string }; session?: string;
-  giftCode?: string; useCredit?: boolean; points?: number; referral?: string;
+  giftCode?: string; useCredit?: boolean; points?: number; referral?: string; affiliate?: string;
 }) {
   const s = await getSettings();
   if (s.maintenance_mode === "1") throw new Error("The store is temporarily closed. Please try again later.");
@@ -157,6 +157,7 @@ export async function createOrder(input: {
   );
   const number = "JM" + (1000 + o.id);
   await run("update orders set number = ? where id = ?", [number, o.id]);
+  if (input.affiliate) { const a = await import("./aff").then((m) => m.validateAffiliate(input.affiliate!, { customerId: customer_id, email: c.email, phone: c.phone })).catch(() => null); if (a) await run("update orders set affiliate_code = ? where id = ?", [a.code, o.id]); }
   await addEvent(o.id, "Order placed", pm === "cod" ? "Cash on delivery" : pm === "upi" ? "UPI — awaiting payment" : pm === "wallet" ? "Paid with gift card / credit / points" : "Online payment — awaiting payment");
   try { await spendWallet({ number, customerId: customer_id, giftCode, gift: w.gift, credit: w.credit, points: w.points }); }
   catch (e) { await run("delete from orders where id = ?", [o.id]); throw e; }

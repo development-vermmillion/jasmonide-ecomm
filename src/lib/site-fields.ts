@@ -326,4 +326,19 @@ export const LOYALTY: FieldGroup[] = [
   ] },
 ];
 
-export const SITE_DEFAULTS: Record<string, string> = Object.fromEntries([...BRAND_SEO, ...ASSISTANT, ...HOME, ...PAYMENTS, ...BUSINESS, ...LEGAL, ...INTEGRATIONS, ...MARKETING, ...LOYALTY].flatMap((g) => g.fields.map((f) => [f.key, f.def])));
+export const AFFILIATE: FieldGroup[] = [
+  { title: "Affiliate program", note: "Anyone with an account can share their own link (yoursite.com/?aff=CODE). When a visitor from that link orders, the affiliate earns a commission in their wallet once the order is delivered and the hold period has passed. Pausing stops new sales from being credited; what's already earned still pays out.", fields: [
+    { key: "affiliate_enabled", label: "Turn on the affiliate program", def: "1", type: "toggle" },
+    { key: "aff_auto_approve", label: "Approve new affiliates automatically (otherwise you approve each one)", def: "0", type: "toggle" },
+    { key: "aff_rate", label: "Commission (% of order value, after discounts, before shipping & tax)", def: "10" },
+    { key: "aff_fixed", label: "Extra flat commission per order (₹, optional)", def: "0" },
+    { key: "aff_max", label: "Maximum commission per order (₹, 0 = no limit)", def: "0" },
+    { key: "aff_min_order", label: "Minimum order value that earns commission (₹)", def: "299" },
+    { key: "aff_payout", label: "Pay commission as", def: "credit", type: "select", options: [["credit", "Store credit (₹, spend on anything)"], ["points", "Loyalty points (subject to the points rules)"]] },
+    { key: "aff_hold_days", label: "Hold period after delivery (days) — covers returns", def: "7" },
+    { key: "aff_cookie_days", label: "Link stays valid for (days)", def: "30" },
+    { key: "aff_blurb", label: "Message shown to customers about the program", def: "Share your link with friends and followers. Every time someone orders through it, you earn money back in your wallet.", type: "area" },
+  ] },
+];
+
+export const SITE_DEFAULTS: Record<string, string> = Object.fromEntries([...BRAND_SEO, ...ASSISTANT, ...HOME, ...PAYMENTS, ...BUSINESS, ...LEGAL, ...INTEGRATIONS, ...MARKETING, ...LOYALTY, ...AFFILIATE].flatMap((g) => g.fields.map((f) => [f.key, f.def])));

@@ -28,7 +28,7 @@ async function init() {
         ["customers", "points", "integer default 0"], ["customers", "credit", "real default 0"], ["customers", "referral_code", "text default ''"], ["customers", "referred_by", "integer"],
         ["orders", "gift_code", "text default ''"], ["orders", "gift_used", "real default 0"], ["orders", "credit_used", "real default 0"], ["orders", "points_used", "integer default 0"],
         ["orders", "referral_code", "text default ''"], ["orders", "referral_discount", "real default 0"], ["orders", "points_awarded", "integer default 0"], ["orders", "cancel_reason", "text default ''"],
-        ["notify_requests", "notified_at", "text"],
+        ["notify_requests", "notified_at", "text"], ["orders", "affiliate_code", "text default ''"],
       ];
       for (const [t, col, def] of MIGRATIONS) {
         const have = (await c.execute(`pragma table_info(${t})`)).rows.map((r: any) => r.name);

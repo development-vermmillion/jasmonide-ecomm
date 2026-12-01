@@ -139,6 +139,7 @@ export default async function OrderDetail({ params }: { params: { id: string } }
             <Line k="Method" v={METHOD[o.payment_method] || o.payment_method} />
             <Line k="Status" v={<StatusBadge s={o.payment_status} />} />
             <Line k="Amount" v={inr(o.total)} />
+            {o.affiliate_code && <Line k="Affiliate link" v={<b>{o.affiliate_code}</b>} />}
             {o.payment_ref && <Line k="UPI ref / UTR" v={<b className="break-all">{o.payment_ref}</b>} />}
             {o.gateway_order_id && <Line k="Gateway order" v={<span className="break-all text-xs">{o.gateway_order_id}</span>} />}
             {o.gateway_payment_id && <Line k="Gateway payment" v={<span className="break-all text-xs">{o.gateway_payment_id}</span>} />}
