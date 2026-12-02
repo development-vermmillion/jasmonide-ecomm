@@ -15,7 +15,9 @@ function client(): Client {
 }
 
 async function init() {
-  if (!g.__dbReady) {
+  // keyed by schema size so a dev server that hot-reloads new tables re-runs setup
+  if (g.__dbReadyKey !== SCHEMA.length) {
+    g.__dbReadyKey = SCHEMA.length;
     g.__dbReady = (async () => {
       const c = client();
       await c.executeMultiple(SCHEMA);
