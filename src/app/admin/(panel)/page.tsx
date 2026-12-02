@@ -6,13 +6,15 @@ import { inr, fdatetime } from "@/lib/util";
 import { StatusBadge } from "@/components/admin/ui";
 import { KpiCard, RevenueArea, WeekdayBars, FlowBands, HealthTable, ActivityCard, Delta, CountUp } from "@/components/admin/DashCharts";
 import MetricToggle from "@/components/admin/MetricToggle";
+import Today from "@/components/admin/Today";
+import { getSession } from "@/lib/auth";
 
 const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : a ? 100 : null);
 const rangeLabel = (n: number) => (n === 7 ? "Week" : n === 30 ? "Month" : "Quarter");
 
 export default async function Dashboard({ searchParams }: { searchParams: { days?: string; denied?: string } }) {
   const days = [7, 30, 90].includes(Number(searchParams.days)) ? Number(searchParams.days) : 30;
-  const [d, st] = await Promise.all([dashboardStats(days), getSettings()]);
+  const [d, st, me] = await Promise.all([dashboardStats(days), getSettings(), getSession()]);
   const vs = `vs previous ${days} days`;
   const rev = d.series.map((x: any) => x.revenue), ord = d.series.map((x: any) => x.orders);
   const aov = d.series.map((x: any) => (x.orders ? x.revenue / x.orders : 0));
@@ -32,6 +34,8 @@ export default async function Dashboard({ searchParams }: { searchParams: { days
           <Link href="/admin/reports" className="btn"><Download size={15} /> Reports</Link>
         </div>
       </div>
+
+      <Today role={me?.role || "viewer"} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard i={0} label="Revenue" kind="inr" value={d.cur.revenue} delta={pct(d.cur.revenue, d.prev.revenue)} spark={rev} hint={vs} />

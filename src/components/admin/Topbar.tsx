@@ -3,6 +3,7 @@ import { Bell, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/ThemeToggle";
+import { findPage } from "@/lib/admin-nav";
 
 const TITLES: Record<string, string> = {
   "": "Dashboard", reports: "Sales reports", products: "Products", categories: "Categories", inventory: "Inventory & stock", offers: "Sales & offers", bulk: "Bulk discounts",
@@ -14,7 +15,7 @@ const TITLES: Record<string, string> = {
 export default function Topbar({ open }: { open: number }) {
   const path = usePathname();
   const seg = path.split("/").filter(Boolean).slice(1);
-  const title = TITLES[seg[0] || ""] || "Admin";
+  const title = findPage(path)?.label || TITLES[seg[0] || ""] || "Admin";
   return (
     <div className="no-print mb-5 hidden items-center justify-between lg:flex">
       <div className="crumb">

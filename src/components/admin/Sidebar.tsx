@@ -1,28 +1,29 @@
 "use client";
 import Link from "next/link";
-import { LayoutDashboard, BarChart3, Package, Layers, FolderTree, Warehouse, Percent, ShoppingCart, Users, Ticket, Settings, UserCog, CreditCard, FileText, Film, Star, Plug, Scale, Megaphone, Radar, Gift, Repeat, Handshake, Wand2, Heart, Flame, Lightbulb, FileSpreadsheet, DatabaseBackup, Sparkles, Globe, Home, BookOpen, HelpCircle, Undo2, Inbox, LogOut, ExternalLink, Menu, X } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { LayoutDashboard, ListChecks, ShoppingCart, Users, Package, Percent, Gift, BarChart3, Home, Settings, LogOut, Menu, X, Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { canViewPage } from "@/lib/roles";
+import { HUBS, findPage } from "@/lib/admin-nav";
 import ThemeToggle from "@/components/ThemeToggle";
 
-const NAV = [
-  ["Overview", [["/admin", "Dashboard", LayoutDashboard], ["/admin/reports", "Sales reports", BarChart3], ["/admin/insights", "Insights", Lightbulb], ["/admin/heatmap", "Click heatmap", Flame]]],
-  ["Catalogue", [["/admin/products", "Products", Package], ["/admin/products?type=combo", "Combos", Layers], ["/admin/categories", "Categories", FolderTree], ["/admin/inventory", "Inventory & stock", Warehouse], ["/admin/offers", "Sales & offers", Percent], ["/admin/bulk", "Bulk discounts", Layers], ["/admin/import-export", "Import / export", FileSpreadsheet]]],
-  ["Sales", [["/admin/orders", "Orders", ShoppingCart], ["/admin/customers", "Customers", Users], ["/admin/coupons", "Coupons", Ticket], ["/admin/payments", "Payments", CreditCard], ["/admin/gift-cards", "Gift cards & credit", Gift], ["/admin/subscriptions", "Refill plans", Repeat], ["/admin/affiliates", "Affiliates", Handshake], ["/admin/custom-orders", "Custom orders", Wand2], ["/admin/sources", "Sources & carts", Radar], ["/admin/returns", "Returns & refunds", Undo2]]],
-  ["Engagement", [["/admin/reels", "Instagram reels", Film], ["/admin/reviews", "Reviews", Star], ["/admin/assistant", "AI assistant", Sparkles], ["/admin/inbox", "Inbox & leads", Inbox]]],
-  ["Store", [["/admin/homepage", "Homepage content", Home], ["/admin/brand", "Brand, SEO & AI", Globe], ["/admin/marketing", "Marketing & tools", Megaphone], ["/admin/legal", "Legal pages", Scale], ["/admin/loyalty", "Loyalty & referrals", Heart], ["/admin/blog", "Blog", BookOpen], ["/admin/faqs", "FAQs", HelpCircle], ["/admin/invoice-settings", "Invoice & GST", FileText], ["/admin/settings", "Settings & switches", Settings], ["/admin/integrations", "Integrations", Plug], ["/admin/backups", "Backups", DatabaseBackup], ["/admin/users", "Team & roles", UserCog]]],
-] as const;
+const ICONS: Record<string, any> = { LayoutDashboard, ListChecks, ShoppingCart, Users, Package, Percent, Gift, BarChart3, Home, Settings };
 
 export default function Sidebar({ name, role, store, logo, counts }: { name: string; role: string; store: string; logo?: string; counts: Record<string, number> }) {
   const path = usePathname();
+  const sp = useSearchParams();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const active = (href: string) => {
-    const base = href.split("?")[0];
-    if (href.includes("type=combo")) return false;
-    return base === "/admin" ? path === "/admin" : path.startsWith(base);
-  };
+  const [simple, setSimple] = useState(true);
+  useEffect(() => { try { setSimple(localStorage.getItem("adm_mode") !== "full"); } catch {} }, []);
+  const setMode = (v: boolean) => { setSimple(v); try { localStorage.setItem("adm_mode", v ? "simple" : "full"); } catch {} };
+  const current = findPage(path, sp.get("type"));
+  // one sidebar entry per hub, shown only if the role may see at least one of its pages
+  const hubs = HUBS.map((h) => {
+    const pages = h.pages.filter((p) => canViewPage(role, p.href.split("?")[0]));
+    return { h, pages, count: pages.reduce((n, p) => n + (counts[p.href.split("?")[0]] || 0), 0) };
+  }).filter((x) => x.pages.length > 0 && (!simple || x.h.simple || current?.hub?.id === x.h.id));
+  const sections = Array.from(new Set(hubs.map((x) => x.h.section)));
   const body = (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 px-5 pb-3 pt-5">
@@ -31,24 +32,36 @@ export default function Sidebar({ name, role, store, logo, counts }: { name: str
         <button className="ml-auto lg:hidden" onClick={() => setOpen(false)} aria-label="Close"><X size={20} /></button>
       </div>
       <div className="mx-5 border-t border-[var(--adm-line)]" />
+      <div className="px-3 pt-3">
+        <button onClick={() => { setOpen(false); window.dispatchEvent(new Event("adm:search")); }} className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--adm-line)] px-3 py-2 text-left text-[13px] text-[var(--adm-muted)] transition hover:border-[var(--adm-accent)]">
+          <Search size={15} /><span className="flex-1">Find a page…</span><kbd className="rounded border border-[var(--adm-line)] px-1.5 text-[10px]">Ctrl K</kbd>
+        </button>
+      </div>
       <nav className="no-scrollbar flex-1 space-y-4 overflow-y-auto px-3 py-4">
-        {NAV.map(([group, all]) => { const links = all.filter(([h]) => canViewPage(role, h.split("?")[0])); return links.length === 0 ? null : (
-          <div key={group}>
-            <p className="px-3 pb-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[var(--adm-muted)]">{group}</p>
-            {links.map(([href, label, Icon]) => {
-              const on = active(href), n = counts[href.split("?")[0]] || 0;
+        {sections.map((sec) => (
+          <div key={sec}>
+            <p className="px-3 pb-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[var(--adm-muted)]">{sec}</p>
+            {hubs.filter((x) => x.h.section === sec).map(({ h, pages, count }) => {
+              const on = current?.hub?.id === h.id, Icon = ICONS[h.icon] || LayoutDashboard;
               return (
-                <Link key={href} href={href} onClick={() => setOpen(false)}
+                <Link key={h.id} href={pages[0].href} onClick={() => setOpen(false)}
                   className={`group relative flex items-center gap-3 rounded-xl px-3 py-[9px] text-[14px] transition-all duration-200 ${on ? "bg-[#f1ede6] font-medium text-[rgb(var(--c-ink))] dark:bg-white/10" : "text-[rgb(var(--c-ink)/.72)] hover:bg-[rgb(var(--c-ink)/.045)] hover:text-[rgb(var(--c-ink))]"}`}>
                   {on && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-[var(--adm-accent)]" />}
                   <Icon size={17} className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${on ? "text-[var(--adm-accent)]" : ""}`} />
-                  <span className="truncate">{label}</span>
-                  {n > 0 && <span className="ml-auto rounded-full bg-[rgb(var(--c-ink)/.08)] px-2 py-px text-[11px] font-medium">{n}</span>}
+                  <span className="truncate">{h.label}</span>
+                  {count > 0 && <span className="ml-auto rounded-full bg-[rgb(var(--c-ink)/.08)] px-2 py-px text-[11px] font-medium">{count}</span>}
                 </Link>
               );
             })}
           </div>
-        ); })}
+        ))}
+        <div className="px-3">
+          <div className="seg w-full">
+            <button type="button" className={`flex-1 ${simple ? "on" : ""}`} onClick={() => setMode(true)}>Simple</button>
+            <button type="button" className={`flex-1 ${!simple ? "on" : ""}`} onClick={() => setMode(false)}>Full</button>
+          </div>
+          <p className="mt-1.5 text-[11px] leading-snug text-[var(--adm-muted)]">{simple ? "Showing the everyday tools. Switch to Full for rewards, heatmaps, backups and more." : "Showing every tool."}</p>
+        </div>
       </nav>
       <div className="m-3 rounded-2xl bg-[rgb(var(--c-ink)/.04)] p-3">
         <div className="flex items-center gap-2.5">

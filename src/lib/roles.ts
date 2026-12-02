@@ -16,13 +16,13 @@ const PAGE_AREA: [string, Area][] = [
   ["/admin/orders", "orders"], ["/admin/customers", "orders"], ["/admin/returns", "orders"], ["/admin/inbox", "orders"], ["/admin/payments", "orders"], ["/admin/sources", "orders"], ["/admin/gift-cards", "orders"], ["/admin/subscriptions", "orders"], ["/admin/affiliates", "orders"], ["/admin/custom-orders", "orders"],
   ["/admin/products", "catalogue"], ["/admin/categories", "catalogue"], ["/admin/inventory", "catalogue"], ["/admin/offers", "catalogue"], ["/admin/bulk", "catalogue"], ["/admin/coupons", "catalogue"], ["/admin/import-export", "catalogue"],
   ["/admin/homepage", "content"], ["/admin/blog", "content"], ["/admin/faqs", "content"], ["/admin/reels", "content"], ["/admin/reviews", "content"], ["/admin/assistant", "content"], ["/admin/legal", "content"], ["/admin/marketing", "content"],
-  ["/admin/brand", "settings"], ["/admin/settings", "settings"], ["/admin/invoice-settings", "settings"], ["/admin/integrations", "settings"], ["/admin/users", "settings"], ["/admin/backups", "settings"], ["/admin/loyalty", "settings"],
+  ["/admin/brand", "settings"], ["/admin/settings", "settings"], ["/admin/invoice-settings", "settings"], ["/admin/integrations", "settings"], ["/admin/users", "settings"], ["/admin/backups", "settings"], ["/admin/loyalty", "settings"], ["/admin/setup", "settings"],
 ];
 const API_AREA: Record<string, Area> = {
   orders: "orders", giftcards: "orders", affiliates: "orders", custom: "orders", subscriptions: "orders", insights: "dashboard", payments: "orders", returns: "orders", inbox: "orders", sources: "orders", customers: "orders",
   products: "catalogue", categories: "catalogue", coupons: "catalogue", stock: "catalogue", bulk: "catalogue", sale: "catalogue", import: "catalogue",
   blog: "content", faqs: "content", reels: "content", reviews: "content", assistant: "content",
-  settings: "content", toggle: "settings", backups: "settings", alerts: "settings",
+  settings: "content", toggle: "settings", setup: "settings", backups: "settings", alerts: "settings",
 };
 
 export function pageArea(path: string): Area | null {
